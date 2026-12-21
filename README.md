@@ -113,6 +113,10 @@ Return-address spoofed to ntdll RET gadget.
   Requires `SE_RESTORE_PRIVILEGE` or admin rights.
 - No matching public Sigma rules as of 2026-12.
 
+## Disclaimer
+
+This tool is provided for authorized red-team engagements and security research only. Unauthorized use against systems you do not own or have explicit written permission to test is prohibited. The author assumes no responsibility for misuse or damage caused by this software.
+
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).
