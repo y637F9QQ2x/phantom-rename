@@ -1,9 +1,9 @@
 # phantom-rename
 
-Stealth file rename via undocumented NTFS information classes.
-
-Three rename modes that avoid generating `FileRenameInformation` (class 10/65)
-IRPs, bypassing minifilter-based rename monitoring.
+Renames a file through undocumented NTFS information classes that do not produce
+`FileRenameInformation` (class 10/65) IRPs. Three modes are available, each
+using a different kernel dispatch path that minifilter rename callbacks do not
+cover.
 
 ## Modes
 
@@ -11,7 +11,7 @@ IRPs, bypassing minifilter-based rename monitoring.
 |------|------|-----------|
 | 0 | link_delete | `FileLinkInformationEx` (class 72, flags 0x3) + `FileDispositionInformationEx` (class 64, flags 0x3). Creates a POSIX hard link at the destination, then immediately deletes the source name. No rename IRP. |
 | 1 | posix_replace | `FileRenameInformationEx` (class 65, flags 0x3). POSIX rename with orphan semantics. Replaced target handles orphaned to `$Extend\$Deleted`. |
-| 2 | short_name | `FileShortNameInformation` (class 40). Sets an arbitrary 8.3 short name. Bypasses `IopOpenLinkOrRenameTarget` dispatch entirely. Filter Manager name cache not invalidated. |
+| 2 | short_name | `FileShortNameInformation` (class 40). Sets an arbitrary 8.3 short name. Does not enter `IopOpenLinkOrRenameTarget` dispatch. Filter Manager name cache not invalidated. |
 
 ## Build
 
@@ -31,17 +31,17 @@ make verify
 
 Arguments: `short:mode` `z:source_path` `z:destination_or_name`
 
-**COFFLoader:**
+### COFFLoader
 ```
 COFFLoader64.exe go phantom_rename.x64.o 0 C:\path\src.txt C:\path\dst.txt
 ```
 
-**cli4bofs:**
+### cli4bofs
 ```
 cli4bofs exec phantom_rename.x64.o 0s C:\path\src.txt C:\path\dst.txt
 ```
 
-**Cobalt Strike:**
+### Cobalt Strike
 ```
 inline-execute phantom_rename.x64.o 0 C:\path\src.txt C:\path\dst.txt
 ```
@@ -51,12 +51,12 @@ full path.
 
 ## OPSEC Profile
 
-**Syscall discipline:**
+### Syscall discipline
 - Indirect syscalls via Hell's Hall (Hell's Gate + Tartarus Gate) SSN resolution
 - PEB walk + DJB2 hash module resolution (zero string residue)
 - Return-address spoofing trampoline (ntdll RET gadget)
 
-**Artifact properties:**
+### Artifact properties
 - Zero DFR symbols (`NTDLL$`, `KERNEL32$`, etc.)
 - Zero sensitive strings (no API names, no DLL names in `.rdata`)
 - `objcopy --strip-unneeded` applied
